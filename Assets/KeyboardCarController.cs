@@ -14,6 +14,8 @@ public class KeyboardCarController : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        // Bajar el centro de masa para evitar que vuelque fácilmente
+        rb.centerOfMass = new Vector3(0, -1f, 0);
     }
 
     void Update()
@@ -53,5 +55,10 @@ public class KeyboardCarController : MonoBehaviour
         // Aplicar movimiento
         transform.Translate(Vector3.forward * currentSpeed * Time.deltaTime);
         transform.Rotate(Vector3.up * steerAngle * currentSpeed * 0.1f);
+    }
+    void FixedUpdate()
+    {
+        // Frena la rotación loca (vueltas infinitas) cuando choca
+        rb.angularVelocity = Vector3.Lerp(rb.angularVelocity, Vector3.zero, Time.fixedDeltaTime * 5f);
     }
 }
